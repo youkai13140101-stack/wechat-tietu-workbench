@@ -1,0 +1,17 @@
+{
+  "name": "yogi-tietu-workbench-community",
+  "version": "0.1.0",
+  "description": "微信贴图号全流程创作工作台·社区代表作版（热榜选题 -> 跨Agent协同 -> 代码级无错字封面叠字 -> 合规质检 -> 成品导出）",
+  "type": "module",
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "check:env": "node check-env.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
+}

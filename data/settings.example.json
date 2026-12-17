@@ -1,0 +1,30 @@
+{
+  "port": 3789,
+  "defaultTrackId": "social-livelihood",
+  "focusTrackId": "",
+  "autoCollect": {
+    "enabled": false,
+    "intervalMinutes": 120,
+    "sources": [
+      "baidu-livelihood",
+      "baidu-realtime",
+      "toutiao",
+      "tencent",
+      "thepaper"
+    ],
+    "lastRunAt": null
+  },
+  "wechatAccounts": [
+    {
+      "id": "default",
+      "name": "示例公众号（请在工作台设置中填写你自己的 AppID 与 AppSecret）",
+      "trackId": "all",
+      "appId": "",
+      "appSecret": "",
+      "needOpenComment": 1,
+      "onlyFansCanComment": 0,
+      "lastTestedAt": null,
+      "lastTestStatus": ""
+    }
+  ]
+}

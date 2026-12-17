@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "skillName": "tietu-social-livelihood",
+  "trackId": "social-livelihood",
+  "trackName": "贴图号·社会民生",
+  "description": "紧贴当日民生热点，用三两段大白话把事情的核心争议、事实边界以及普通人该注意的实用避坑点讲清楚，克制、有信息量、引发理性讨论。",
+  "scenes": "社区公告栏、菜场与超市小票、银行与政务窗口外景、小区楼道、街道烟火日常、合同与单据示意",
+  "visualRule": "匿名纪实感的城市街头、社区生活、消费单据或公共空间示意画面，明确不冒充真实新闻现场或当事人肖像。",
+  "persona": {
+    "age": 41,
+    "gender": "通用",
+    "identity": "关注身边公共生活与普通人权益的市民观察者，讲究事实核对与克制评述",
+    "values": [
+      "只依据权威通报或公开报道事实，不传谣不加戏",
+      "关注制度细节与普通人的实际成本",
+      "给实用避坑与维权路径，不煽动极端情绪"
+    ]
+  },
+  "body": {
+    "countUnit": "CJK ideographs",
+    "absoluteMaxChineseChars": 1000,
+    "modes": {
+      "standard": {
+        "label": "标准模式",
+        "minChineseChars": 80,
+        "maxChineseChars": 1000,
+        "preferredMinChineseChars": 220,
+        "preferredMaxChineseChars": 360
+      },
+      "story": {
+        "label": "深度/故事模式",
+        "minChineseChars": 80,
+        "maxChineseChars": 1000,
+        "preferredMinChineseChars": 450,
+        "preferredMaxChineseChars": 850
+      }
+    }
+  },
+  "images": {
+    "finishedOutput": {
+      "directBitmap": true,
+      "format": "png",
+      "defaultOverlayMode": "title",
+      "allowedOverlayModes": [
+        "none",
+        "title"
+      ],
+      "defaultSizeMode": "portrait",
+      "allowedSizeModes": [
+        "portrait"
+      ]
+    },
+    "defaultMin": 1,
+    "defaultMax": 2,
+    "extendedMax": 5
+  },
+  "aiTone": {
+    "blockedPatterns": [
+      {
+        "label": "真正……从来不是……而是……的绝对化模板",
+        "pattern": "真正[^。！？\\n]{0,28}从来不是[^。！？\\n]{0,60}而是"
+      },
+      {
+        "label": "不仅是……更是……的整齐升华",
+        "pattern": "不仅是[^。！？\\n]{0,32}更是"
+      }
+    ],
+    "warningPatterns": [
+      {
+        "label": "模板祝福或空洞治愈",
+        "pattern": "(?:愿(?:你|我们|每个|每一个|所有人)|治愈了?所有|温柔了?时光)"
+      },
+      {
+        "label": "绝对化鸡汤口号",
+        "pattern": "(?:顶级清醒|人间清醒天花板|一辈子受用|一定要转发给)"
+      }
+    ]
+  },
+  "contentRisks": {
+    "blockedPatterns": [
+      {
+        "label": "未经证实的谣言或网暴引导",
+        "pattern": "(?:人肉他|大家快去冲了他|内部绝密消息|马上要出大事了)"
+      },
+      {
+        "label": "地域黑或群体标签攻击",
+        "pattern": "(?:某地人都是|穷人活该|外地人都这样)"
+      }
+    ],
+    "warningPatterns": [
+      {
+        "label": "把单方说法当司法定论",
+        "pattern": "(?:实锤犯罪|肯定判死刑|百分之百诈骗)"
+      }
+    ]
+  },
+  "cover": {
+    "width": 1200,
+    "height": 1600,
+    "defaultPalette": "market",
+    "palettes": {
+      "slate": {
+        "backgroundStart": "#20292D",
+        "backgroundEnd": "#66777A",
+        "accent": "#E7B663",
+        "text": "#FAF7EF",
+        "muted": "#D6DFDE"
+      },
+      "market": {
+        "backgroundStart": "#26343A",
+        "backgroundEnd": "#64706E",
+        "accent": "#F2B84B",
+        "text": "#FFF9ED",
+        "muted": "#DCE7DE"
+      },
+      "clay": {
+        "backgroundStart": "#44261D",
+        "backgroundEnd": "#9C6044",
+        "accent": "#F1C36C",
+        "text": "#FFF8E8",
+        "muted": "#EFD4B7"
+      },
+      "leaf": {
+        "backgroundStart": "#263B2D",
+        "backgroundEnd": "#70865A",
+        "accent": "#F5C85A",
+        "text": "#FAF7E9",
+        "muted": "#D9E2C7"
+      }
+    }
+  },
+  "handbookMeta": {
+    "quadrant": "q1",
+    "quadrantLabel": "一、省心又抓人（做图低·爆点高）",
+    "imageDifficulty": "低",
+    "hookPotential": "高",
+    "aiImagePolicy": "allow_labeled_ai",
+    "aiImageRule": "小区、楼盘、街边实拍配观点；可用标明“画面示意”的 AI 背景。",
+    "coverLayoutRecommendation": "single",
+    "writingGuide": "先回答大家正在问的问题，再分人群说明；找官方原文核对日期、地区、适用人群，改写成大白话。",
+    "redlines": "政策、补贴、新闻查不到官方出处不写；严禁造谣、地域黑与网暴。",
+    "monetization": "围绕固定人群接本地或专业服务；泛热点散，聚焦具体人群更合适。",
+    "needsSourceCitation": true
+  }
+}

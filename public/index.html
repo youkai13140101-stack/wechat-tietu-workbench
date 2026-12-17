@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微信贴图号创作工作台</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">贴</div>
+        <div>
+          <div class="brand-title">贴图号工作台</div>
+          <div class="brand-sub">热点 · 创作 · 审核 · 草稿箱</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="mainNav">
+        <button class="nav-item active" data-tab="materials">
+          <span class="nav-step">01</span>
+          <span class="nav-label">热点素材池</span>
+          <span class="nav-badge" id="badgeMaterials">0</span>
+        </button>
+        <button class="nav-item" data-tab="studio">
+          <span class="nav-step">02</span>
+          <span class="nav-label">创作与审核台</span>
+          <span class="nav-badge" id="badgeDrafts">0</span>
+        </button>
+        <button class="nav-item" data-tab="logs">
+          <span class="nav-step">03</span>
+          <span class="nav-label">草稿箱推送记录</span>
+          <span class="nav-badge" id="badgePushed">0</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span class="nav-step">04</span>
+          <span class="nav-label">赛道矩阵与设置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="rule-pill">✓ 标题 20 字硬上限已启用</div>
+        <div class="rule-pill">✓ 封面零角标水印已锁定</div>
+        <div class="sidebar-tracks" id="sidebarTracks"></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <!-- 01 热点素材池 -->
+      <section class="tab-panel active" id="panel-materials">
+        <header class="page-header">
+          <div>
+            <h1>热点素材池</h1>
+            <p class="page-desc">自动抓取全网实时热点并按赛道关键词匹配打分，选中后一键派单给对话中的 Agent 完成文案与无字底图创作。</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="btnRescoreMaterials" title="按最新全部赛道关键词重新打分归类">按赛道重新匹配</button>
+            <button class="btn btn-secondary" id="btnOpenManualMaterial">+ 链接 / 手动录入</button>
+            <button class="btn btn-primary" id="btnCollectHotspots">采集全网热点</button>
+          </div>
+        </header>
+
+        <div class="toolbar-card">
+          <div class="filter-row">
+            <div class="filter-group" id="matTrackFilters"></div>
+            <div class="filter-group" id="matStatusFilters">
+              <button class="chip active" data-status="all">全部状态</button>
+              <button class="chip" data-status="new">待筛选</button>
+              <button class="chip" data-status="selected">已选中</button>
+              <button class="chip" data-status="creating">创作中</button>
+              <button class="chip" data-status="done">已完成</button>
+              <button class="chip" data-status="ignored">已忽略</button>
+            </div>
+          </div>
+          <div class="filter-row">
+            <input type="search" id="matSearchInput" class="input" placeholder="搜索热点标题、摘要或命中关键词..." />
+            <div class="source-checks" id="collectSourceChecks"></div>
+          </div>
+        </div>
+
+        <div class="material-grid" id="materialGrid"></div>
+      </section>
+
+      <!-- 02 创作与审核台 -->
+      <section class="tab-panel" id="panel-studio">
+        <div class="studio-layout">
+          <!-- 左栏：稿件队列 -->
+          <div class="studio-list-col">
+            <div class="col-header">
+              <h2>稿件队列</h2>
+              <div class="col-header-actions">
+                <button class="btn btn-ghost btn-sm" id="btnImportLegacy" title="扫描并导入 output/ 下的历史贴图成品">导入历史成品</button>
+                <button class="btn btn-secondary btn-sm" id="btnNewBlankDraft">+ 新建</button>
+              </div>
+            </div>
+            <div class="draft-status-tabs" id="draftStatusFilters">
+              <button class="mini-tab active" data-status="all">全部</button>
+              <button class="mini-tab" data-status="waiting_agent">待Agent</button>
+              <button class="mini-tab" data-status="pending_review">待审核</button>
+              <button class="mini-tab" data-status="approved">已通过</button>
+              <button class="mini-tab" data-status="pushed">已推送</button>
+            </div>
+            <div class="draft-list" id="draftList"></div>
+          </div>
+
+          <!-- 中栏：编辑、封面工坊与合规审核 -->
+          <div class="studio-editor-col" id="studioEditor"></div>
+
+          <!-- 右栏：手机端小绿书高保真预览 -->
+          <div class="studio-preview-col" id="studioPreview"></div>
+        </div>
+      </section>
+
+      <!-- 03 推送记录 -->
+      <section class="tab-panel" id="panel-logs">
+        <header class="page-header">
+          <div>
+            <h1>微信公众号草稿箱推送记录</h1>
+            <p class="page-desc">追踪每篇贴图稿上传永久素材、推送图片消息（小绿书）草稿箱的返回结果与草稿 ID。</p>
+          </div>
+        </header>
+        <div class="card">
+          <div id="publishLogsList"></div>
+        </div>
+      </section>
+
+      <!-- 04 赛道矩阵与设置 -->
+      <section class="tab-panel" id="panel-settings">
+        <header class="page-header">
+          <div>
+            <h1>赛道定位矩阵与系统设置</h1>
+            <p class="page-desc">基于手册 12 赛道四象限矩阵与「选赛道三问」帮你定准唯一主攻方向，同时管理微信公众号草稿箱与热点关键词。</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="btnOpenTrackModal">+ 新建自定义赛道</button>
+            <button class="btn btn-primary" id="btnSaveSettings">保存全部设置</button>
+          </div>
+        </header>
+
+        <!-- 选赛道三问自测工具 -->
+        <div class="card three-questions-card" style="margin-bottom:18px">
+          <div class="card-title-row">
+            <div>
+              <h3 style="margin-bottom:2px">选赛道三问自测 · 锁定唯一主攻赛道</h3>
+              <p class="muted-text" style="margin:0">三个都答“能”才定，且先只定一个，别凭一张收益截图选自己不熟的方向。</p>
+            </div>
+            <div id="focusTrackBadgeWrap"></div>
+          </div>
+          <div class="tq-grid">
+            <div class="tq-left">
+              <div class="form-group">
+                <label>选择你想评估的赛道</label>
+                <select id="tqTrackSelect" class="input"></select>
+              </div>
+              <div class="tq-track-summary" id="tqTrackSummary"></div>
+            </div>
+            <div class="tq-right">
+              <label class="tq-check"><input type="checkbox" id="tqQ1" /> <span><strong>一问素材：</strong>素材能不能持续找到（能再稳定做出十几篇）？</span></label>
+              <label class="tq-check"><input type="checkbox" id="tqQ2" /> <span><strong>二问核实：</strong>这个题材我看不看得懂、能不能自己核实真伪？</span></label>
+              <label class="tq-check"><input type="checkbox" id="tqQ3" /> <span><strong>三问时间：</strong>单篇做图与写稿的时间，我能不能长期稳定承担？</span></label>
+              <div class="tq-actions">
+                <button class="btn btn-primary btn-sm" id="btnLockFocusTrack" disabled>三问全通过 · 锁定为主攻赛道</button>
+                <button class="btn btn-ghost btn-sm" id="btnClearFocusTrack">取消锁定</button>
+                <span class="muted-text" style="margin:0" id="tqHintText">请先勾选以上三问确认</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 四象限赛道矩阵 -->
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-title-row">
+            <div>
+              <h3 style="margin-bottom:2px">全赛道四象限定位矩阵（共 <span id="trackTotalCount">0</span> 个赛道）</h3>
+              <p class="muted-text" style="margin:0">按「做图难度 × 爆点潜力」分为四大象限，内置各赛道 AI 图政策、写法要点、红线与变现空间。</p>
+            </div>
+          </div>
+          <div id="trackManageGrid"></div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-title-row">
+              <h3>微信公众号草稿箱 API 配置</h3>
+              <button class="btn btn-secondary btn-sm" id="btnAddWechatAccount">+ 添加公众号</button>
+            </div>
+            <p class="muted-text">
+              推送“小绿书（图片消息）”草稿需在微信公众平台 → 设置与开发 → 基本配置获取 AppID / AppSecret，并将本机公网 IP 加入 IP 白名单。若为未认证个人订阅号，也可在审核台使用“一键复制 + 下载完成图”快速手动发布。
+            </p>
+            <div id="wechatAccountsEditor"></div>
+          </div>
+
+          <div class="card">
+            <h3>自动热点采集与赛道关键词</h3>
+            <div class="form-row-inline">
+              <label class="switch-label">
+                <input type="checkbox" id="setAutoCollectEnabled" />
+                <span>开启后台定时自动采集热点</span>
+              </label>
+              <div class="inline-field">
+                <label>采集间隔（分钟）</label>
+                <input type="number" id="setAutoCollectInterval" class="input input-sm" min="15" max="1440" />
+              </div>
+            </div>
+            <p class="muted-text" id="lastAutoCollectInfo"></p>
+            <div class="divider"></div>
+            <div id="trackKeywordsEditor"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 弹窗：手动/链接导入素材 -->
+  <div class="modal-backdrop hidden" id="modalManualMaterial">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>录入素材 / 导入对标链接</h3>
+        <button class="btn-icon" data-close-modal="modalManualMaterial">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>对标文章链接（可选，粘贴后可一键抓取标题与摘要）</label>
+          <div class="input-with-btn">
+            <input type="url" id="mmUrl" class="input" placeholder="https://mp.weixin.qq.com/s/..." />
+            <button class="btn btn-secondary" id="btnParseRefUrl">抓取元信息</button>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>所属赛道</label>
+            <select id="mmTrack" class="input"></select>
+          </div>
+          <div class="form-group">
+            <label>来源标注</label>
+            <input type="text" id="mmSourceName" class="input" placeholder="如：公众号爆款 / 小红书 / 网友投稿" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>素材标题 *</label>
+          <input type="text" id="mmTitle" class="input" placeholder="输入选题标题或核心冲突" />
+        </div>
+        <div class="form-group">
+          <label>素材摘要 / 原文要点</label>
+          <textarea id="mmContent" class="input textarea" rows="4" placeholder="粘贴原文核心事实、对话细节或你观察到的生活瞬间..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>上传参考图（可选，用于 Agent 读图垫图）</label>
+          <input type="file" id="mmImageFile" accept="image/png,image/jpeg,image/webp" class="input" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modalManualMaterial">取消</button>
+        <button class="btn btn-primary" id="btnSubmitManualMaterial">保存到素材池</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：新建 / 编辑自定义赛道 -->
+  <div class="modal-backdrop hidden" id="modalTrackEditor">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="trackModalTitle">新建自定义赛道</h3>
+        <button class="btn-icon" data-close-modal="modalTrackEditor">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>赛道名称 *</label>
+            <input type="text" id="trShortName" class="input" placeholder="如：亲子育儿 / 养生健康" />
+          </div>
+          <div class="form-group">
+            <label>赛道英文 ID *（用于技能目录名）</label>
+            <input type="text" id="trTrackId" class="input mono" placeholder="如：parenting-edu" />
+          </div>
+          <div class="form-group">
+            <label>默认封面调色板</label>
+            <select id="trPalette" class="input">
+              <option value="slate">slate（深岩灰金）</option>
+              <option value="market">market（烟火青金）</option>
+              <option value="clay">clay（暖陶土棕）</option>
+              <option value="leaf">leaf（苍松暖绿）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>观察者年龄</label>
+            <input type="number" id="trAge" class="input" value="38" min="18" max="80" />
+          </div>
+          <div class="form-group">
+            <label>观察者性别</label>
+            <select id="trGender" class="input">
+              <option value="通用">通用</option>
+              <option value="女性">女性</option>
+              <option value="男性">男性</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>正文推荐字数区间</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <input type="number" id="trMinChars" class="input" value="200" />
+              <span>~</span>
+              <input type="number" id="trMaxChars" class="input" value="340" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>固定人设身份描述</label>
+          <input type="text" id="trIdentity" class="input" placeholder="如：有两个学龄孩子的普通家长，讲究理性沟通不鸡娃" />
+        </div>
+
+        <div class="form-group">
+          <label>核心创作目标</label>
+          <textarea id="trCoreGoal" class="input textarea" rows="2" placeholder="说明该赛道写什么主题、给读者带来什么情绪或实用价值..."></textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>核心价值观 / 原则（每行一条）</label>
+            <textarea id="trValues" class="input textarea" rows="3" placeholder="尊重事实边界&#10;不贩卖焦虑&#10;提供可落地生活动作"></textarea>
+          </div>
+          <div class="form-group">
+            <label>典型生活场景 & 配图风格</label>
+            <textarea id="trScenes" class="input textarea" rows="3" placeholder="书桌、小区、菜市场、通勤地铁等真实日常场景..."></textarea>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>AI 生图政策（手册红线）</label>
+            <select id="trAiPolicy" class="input">
+              <option value="allow_labeled_ai">允许标明“画面示意”的 AI 背景</option>
+              <option value="real_first_no_fake">实拍优先（AI 仅作设想，不可冒充证据）</option>
+              <option value="forbid_ai">严禁 AI 假实拍图（必须本人实拍/授权）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>所属定位象限</label>
+            <select id="trQuadrant" class="input">
+              <option value="q1">一、省心又抓人（做图低·爆点高）</option>
+              <option value="q2">二、费工但抓人（做图中·爆点高）</option>
+              <option value="q3">三、省心靠积累（做图低·爆点中）</option>
+              <option value="q4" selected>四、费工靠深度（做图中·爆点中）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>热点自动匹配关键词（逗号分隔）</label>
+          <textarea id="trKeywords" class="input textarea" rows="2" placeholder="如：育儿，青春期，家长会，作业，学校，早教，托管"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modalTrackEditor">取消</button>
+        <button class="btn btn-primary" id="btnSubmitTrack">保存并同步生成标准技能</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：Agent 派单指令 -->
+  <div class="modal-backdrop hidden" id="modalAgentTask">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Agent 半自动协同派单</h3>
+        <button class="btn-icon" data-close-modal="modalAgentTask">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-banner">
+          任务包已自动打包好素材、赛道技能规范与 20 字/无角标规则。复制下方指令粘贴到对话窗口发给我，我完成文案与无字底图后会直接写回结果文件，届时点击工作台「同步 Agent 产出」即可进入 5 套版式预览与审核！
+        </div>
+        <div class="form-group">
+          <label>一键派单指令（发送给对话中的 Agent）</label>
+          <textarea id="agentPromptBox" class="input textarea mono" rows="10" readonly></textarea>
+        </div>
+        <div class="task-paths" id="agentTaskPaths"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modalAgentTask">关闭</button>
+        <button class="btn btn-secondary" id="btnGoToTaskDraft">前往审核台查看</button>
+        <button class="btn btn-primary" id="btnCopyAgentPrompt">复制派单指令</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

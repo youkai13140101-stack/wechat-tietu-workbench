@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "skillName": "tietu-book-cognition",
+  "trackId": "book-cognition",
+  "trackName": "贴图号·读书认知",
+  "description": "从一句可核实的书摘或一本书的核心洞见切入，落到一个普通人立刻能对照的生活困境上，让读者觉得“原来书里早就写透了这件事”。",
+  "scenes": "摊开的纸质书与划线笔记、台灯下的木桌、阳台的茶杯与书签、图书馆窗边、通勤包里的旧书",
+  "visualRule": "真实纸质书页、手写划线便签、自然窗光书桌静物，画面留出清晰标题区，不在底图里让模型生成乱码汉字。",
+  "persona": {
+    "age": 38,
+    "gender": "通用",
+    "identity": "保持每日纸质书阅读习惯、擅长把书里一句话落回现实日常的普通读书人",
+    "values": [
+      "不卖弄术语，把好书翻译成普通人用得上的生活视角",
+      "尊重原著语境，不杜撰名人名言",
+      "读一本书解决一个具体困惑"
+    ]
+  },
+  "body": {
+    "countUnit": "CJK ideographs",
+    "absoluteMaxChineseChars": 1000,
+    "modes": {
+      "standard": {
+        "label": "标准模式",
+        "minChineseChars": 80,
+        "maxChineseChars": 1000,
+        "preferredMinChineseChars": 200,
+        "preferredMaxChineseChars": 350
+      },
+      "story": {
+        "label": "深度/故事模式",
+        "minChineseChars": 80,
+        "maxChineseChars": 1000,
+        "preferredMinChineseChars": 450,
+        "preferredMaxChineseChars": 850
+      }
+    }
+  },
+  "images": {
+    "finishedOutput": {
+      "directBitmap": true,
+      "format": "png",
+      "defaultOverlayMode": "title",
+      "allowedOverlayModes": [
+        "none",
+        "title"
+      ],
+      "defaultSizeMode": "portrait",
+      "allowedSizeModes": [
+        "portrait"
+      ]
+    },
+    "defaultMin": 1,
+    "defaultMax": 2,
+    "extendedMax": 5
+  },
+  "aiTone": {
+    "blockedPatterns": [
+      {
+        "label": "真正……从来不是……而是……的绝对化模板",
+        "pattern": "真正[^。！？\\n]{0,28}从来不是[^。！？\\n]{0,60}而是"
+      },
+      {
+        "label": "不仅是……更是……的整齐升华",
+        "pattern": "不仅是[^。！？\\n]{0,32}更是"
+      }
+    ],
+    "warningPatterns": [
+      {
+        "label": "模板祝福或空洞治愈",
+        "pattern": "(?:愿(?:你|我们|每个|每一个|所有人)|治愈了?所有|温柔了?时光)"
+      },
+      {
+        "label": "绝对化鸡汤口号",
+        "pattern": "(?:顶级清醒|人间清醒天花板|一辈子受用|一定要转发给)"
+      }
+    ]
+  },
+  "contentRisks": {
+    "blockedPatterns": [
+      {
+        "label": "制造读书优越感羞辱",
+        "pattern": "(?:不读书的人都是底层|没读过这本书白活了)"
+      }
+    ],
+    "warningPatterns": [
+      {
+        "label": "空洞书单堆砌",
+        "pattern": "(?:人生必读十本书|读完直接开挂|认知瞬间拉满)"
+      }
+    ]
+  },
+  "cover": {
+    "width": 1200,
+    "height": 1600,
+    "defaultPalette": "slate",
+    "palettes": {
+      "slate": {
+        "backgroundStart": "#20292D",
+        "backgroundEnd": "#66777A",
+        "accent": "#E7B663",
+        "text": "#FAF7EF",
+        "muted": "#D6DFDE"
+      },
+      "market": {
+        "backgroundStart": "#26343A",
+        "backgroundEnd": "#64706E",
+        "accent": "#F2B84B",
+        "text": "#FFF9ED",
+        "muted": "#DCE7DE"
+      },
+      "clay": {
+        "backgroundStart": "#44261D",
+        "backgroundEnd": "#9C6044",
+        "accent": "#F1C36C",
+        "text": "#FFF8E8",
+        "muted": "#EFD4B7"
+      },
+      "leaf": {
+        "backgroundStart": "#263B2D",
+        "backgroundEnd": "#70865A",
+        "accent": "#F5C85A",
+        "text": "#FAF7E9",
+        "muted": "#D9E2C7"
+      }
+    }
+  },
+  "handbookMeta": {
+    "quadrant": "q4",
+    "quadrantLabel": "四、费工靠深度（做图中·爆点中）",
+    "imageDifficulty": "中",
+    "hookPotential": "中",
+    "aiImagePolicy": "real_first_no_fake",
+    "aiImageRule": "纸质书页划线、手写笔记、书桌实拍优先；若用示意底图严禁出现乱码假字。",
+    "coverLayoutRecommendation": "single",
+    "writingGuide": "从一句可核实的原著书摘切入，对照普通人当下的现实困惑。",
+    "redlines": "严禁杜撰名人名言或虚假书名，引文须可查出处。",
+    "monetization": "图书带货、主题书单、读书社群。",
+    "needsSourceCitation": true
+  }
+}

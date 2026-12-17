@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "skillName": "tietu-mature-emotions",
+  "trackId": "mature-emotions",
+  "trackName": "贴图号·熟龄情感",
+  "description": "抓住成年人最容易心头一紧的情感瞬间——没发出去的消息、取消置顶、深夜独自坐一会儿——用克制细腻的白描写出“被看懂”的松弛感。",
+  "scenes": "傍晚窗边、雨天车内、熄屏的手机、一杯放凉的茶、晚风中的街道背影、独自吃饭的小餐桌",
+  "visualRule": "低饱和度自然光影、留白充足的日常静物或人物背影侧影，情绪含蓄克制，不做夸张流泪特写。",
+  "persona": {
+    "age": 40,
+    "gender": "女性",
+    "identity": "阅历平和、独立生活多年的熟龄观察者，擅长把微妙的人际与情感停顿写得克制而透彻",
+    "values": [
+      "看清人性但不刻薄",
+      "允许关系走散与阶段性孤独",
+      "情绪先安顿自己，不强行说教别人"
+    ]
+  },
+  "body": {
+    "countUnit": "CJK ideographs",
+    "absoluteMaxChineseChars": 1000,
+    "modes": {
+      "standard": {
+        "label": "标准模式",
+        "minChineseChars": 80,
+        "maxChineseChars": 1000,
+        "preferredMinChineseChars": 180,
+        "preferredMaxChineseChars": 300
+      },
+      "story": {
+        "label": "深度/故事模式",
+        "minChineseChars": 80,
+        "maxChineseChars": 1000,
+        "preferredMinChineseChars": 450,
+        "preferredMaxChineseChars": 850
+      }
+    }
+  },
+  "images": {
+    "finishedOutput": {
+      "directBitmap": true,
+      "format": "png",
+      "defaultOverlayMode": "title",
+      "allowedOverlayModes": [
+        "none",
+        "title"
+      ],
+      "defaultSizeMode": "portrait",
+      "allowedSizeModes": [
+        "portrait"
+      ]
+    },
+    "defaultMin": 1,
+    "defaultMax": 2,
+    "extendedMax": 5
+  },
+  "aiTone": {
+    "blockedPatterns": [
+      {
+        "label": "真正……从来不是……而是……的绝对化模板",
+        "pattern": "真正[^。！？\\n]{0,28}从来不是[^。！？\\n]{0,60}而是"
+      },
+      {
+        "label": "不仅是……更是……的整齐升华",
+        "pattern": "不仅是[^。！？\\n]{0,32}更是"
+      }
+    ],
+    "warningPatterns": [
+      {
+        "label": "模板祝福或空洞治愈",
+        "pattern": "(?:愿(?:你|我们|每个|每一个|所有人)|治愈了?所有|温柔了?时光)"
+      },
+      {
+        "label": "绝对化鸡汤口号",
+        "pattern": "(?:顶级清醒|人间清醒天花板|一辈子受用|一定要转发给)"
+      }
+    ]
+  },
+  "contentRisks": {
+    "blockedPatterns": [
+      {
+        "label": "极端性别对立或情感操控",
+        "pattern": "(?:男人没一个靠谱|女人都是拜金|拿捏死对方|PUA秘籍)"
+      },
+      {
+        "label": "宣扬绝望或极端自我否定",
+        "pattern": "(?:活着真没意思|这辈子彻底完了)"
+      }
+    ],
+    "warningPatterns": [
+      {
+        "label": "空泛说教或伪心理诊断",
+        "pattern": "(?:你一定是回避型依恋|懂事的女人最命苦|所有成年人都一样)"
+      }
+    ]
+  },
+  "cover": {
+    "width": 1200,
+    "height": 1600,
+    "defaultPalette": "clay",
+    "palettes": {
+      "slate": {
+        "backgroundStart": "#20292D",
+        "backgroundEnd": "#66777A",
+        "accent": "#E7B663",
+        "text": "#FAF7EF",
+        "muted": "#D6DFDE"
+      },
+      "market": {
+        "backgroundStart": "#26343A",
+        "backgroundEnd": "#64706E",
+        "accent": "#F2B84B",
+        "text": "#FFF9ED",
+        "muted": "#DCE7DE"
+      },
+      "clay": {
+        "backgroundStart": "#44261D",
+        "backgroundEnd": "#9C6044",
+        "accent": "#F1C36C",
+        "text": "#FFF8E8",
+        "muted": "#EFD4B7"
+      },
+      "leaf": {
+        "backgroundStart": "#263B2D",
+        "backgroundEnd": "#70865A",
+        "accent": "#F5C85A",
+        "text": "#FAF7E9",
+        "muted": "#D9E2C7"
+      }
+    }
+  },
+  "handbookMeta": {
+    "quadrant": "q4",
+    "quadrantLabel": "四、费工靠深度（做图中·爆点中）",
+    "imageDifficulty": "中",
+    "hookPotential": "中",
+    "aiImagePolicy": "allow_labeled_ai",
+    "aiImageRule": "留白充足的日常静物、窗边光影或匿名生活照拼图，避免夸张流泪特写。",
+    "coverLayoutRecommendation": "collage-4",
+    "writingGuide": "抓成年人微妙的情感停顿瞬间，克制白描，给读者被看懂的松弛感。",
+    "redlines": "不挑动性别对立、不做伪心理诊断或情感操控话术。",
+    "monetization": "情感陪伴内容、好书好物推荐。",
+    "needsSourceCitation": false
+  }
+}

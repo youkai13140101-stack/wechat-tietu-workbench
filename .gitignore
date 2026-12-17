@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Runtime user data & private credentials (NEVER commit!)
+data/settings.json
+data/drafts.json
+data/materials.json
+data/publish-logs.json
+data/uploads/*
+!data/uploads/.gitkeep
+data/renders/*
+!data/renders/.gitkeep
+data/tasks/*
+!data/tasks/.gitkeep
+data/exports/*
+!data/exports/.gitkeep
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
