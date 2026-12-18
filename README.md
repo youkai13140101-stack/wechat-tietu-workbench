@@ -1,12 +1,12 @@
 # 微信贴图号本地创作工作台（WeChat Tietu Workbench · Community Edition）
 
-> A zero-framework, local-first visual workbench for WeChat Little Green Book (贴图号/小绿书) creators — uniting hot-topic scraping, agent-agnostic JSON task handoff, code-level SVG→PNG Chinese typography rendering (zero AI text garbling), and pre-publish compliance checks.
+> A zero-framework, local-first visual workbench for WeChat Tietu (微信贴图号) creators — uniting hot-topic scraping, agent-agnostic JSON task handoff, code-level SVG→PNG Chinese typography rendering (zero AI text garbling), and pre-publish compliance checks.
 
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Local First](https://img.shields.io/badge/Privacy-100%25%20Local-orange)](#安全与隐私)
 
-一套跑在你自己电脑本地浏览器里的**微信贴图号 / 公众号小绿书全流程可视化工作台**。
+一套跑在你自己电脑本地浏览器里的**微信贴图号全流程可视化工作台**。
 
 彻底告别「手动刷热搜 → 对话框反复复制粘贴 → AI 生图汉字乱码 → 裁水印 → 肉眼核对违禁词」的零散苦力流。纯原生 Node.js 构建，无重框架依赖，双击即可在 `http://127.0.0.1:3789` 打开完整图形界面。
 
@@ -72,7 +72,7 @@ npm start
 
 ## 社区开源版 vs Pro 完整版
 
-本仓库为 **MIT 协议永久开源社区版**，已完整包含核心可视化生产闭环，个人日常创作完全够用。如果你有**多赛道高频批量运营、拼图多风格封面与公众号小绿书 API 一键直推**的商业刚需，也提供持续维护的 Pro 完整套件：
+本仓库为 **MIT 协议永久开源社区版**，已完整包含核心可视化生产闭环，个人日常创作完全够用。如果你有**多赛道高频批量运营、拼图多风格封面与公众号贴图号 API 一键直推**的商业刚需，也提供持续维护的 Pro 完整套件：
 
 | 能力模块 | 社区开源版（本仓库 · 免费） | Pro 完整商业版 |
 | :--- | :---: | :---: |
@@ -82,7 +82,7 @@ npm start
 | 代码级 SVG→PNG 无错字封面引擎 | 单图版式 × 4 种经典风格 | **4 种拼图版式（单图/双拼/三图/四宫格）× 全部 6 种风格 + 一键 6 图同屏预览** |
 | 跨 Agent `.task.json` 任务包协同 | ✅ | ✅ |
 | 发布前合规红绿灯 & 一键导出成品包 | ✅ | ✅ |
-| 微信公众号小绿书（`newspic`）草稿箱直推 | 导出成品包手动上传 | **✅ 多公众号配置 + 连通测试 + 一键直推草稿箱** |
+| 微信贴图号（`newspic`）草稿箱直推 | 导出成品包手动上传 | **✅ 多公众号配置 + 连通测试 + 一键直推草稿箱** |
 | 交付与支持 | GitHub Issues 社区交流 | 保姆级图文配置指南 + 用户群持续更新 + 可选 1v1 远程调通 |
 
 ---

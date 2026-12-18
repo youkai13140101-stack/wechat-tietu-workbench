@@ -774,7 +774,7 @@ async function handleApi(req, res, url) {
     // 推送到微信公众号草稿箱（社区版提示使用导出成品包）
     if (action === 'push-wechat' && method === 'POST') {
       return sendJson(res, 403, {
-        error: '当前为 SkillHub 社区代表作版，请直接点击「导出成品包」手动上传公众号。如需多公众号小绿书 API 一键直推、全 16 赛道与 4×6 拼图全风格，可联系作者 Yogi 升级 Pro 版。',
+        error: '当前为 SkillHub 社区代表作版，请直接点击「导出成品包」手动上传公众号。如需多公众号贴图号 API 一键直推、全 16 赛道与 4×6 拼图全风格，可联系作者 Yogi 升级 Pro 版。',
       });
     }
 
@@ -833,7 +833,7 @@ async function handleApi(req, res, url) {
 
   if (method === 'POST' && path === '/api/wechat/test') {
     return sendJson(res, 403, {
-      error: '当前为 SkillHub 社区代表作版，微信小绿书 API 直推仅在 Pro 版开放。社区版请使用「导出成品包」免费导出完整图文。',
+      error: '当前为 SkillHub 社区代表作版，微信贴图号 API 直推仅在 Pro 版开放。社区版请使用「导出成品包」免费导出完整图文。',
     });
   }
 

@@ -444,7 +444,7 @@ function renderStudioEditor() {
           <div class="qa-metric-val ${v.bodyChineseCount < 80 || v.bodyChineseCount > 1000 ? 'warn' : 'ok'}">${v.bodyChineseCount} 字</div>
         </div>
         <div class="qa-metric">
-          <div class="qa-metric-label">小绿书配图数</div>
+          <div class="qa-metric-label">贴图号配图数</div>
           <div class="qa-metric-val ${v.totalImages === 0 ? 'err' : 'ok'}">${v.totalImages} / 20 张</div>
         </div>
         <div class="qa-metric">
@@ -594,7 +594,7 @@ function renderStudioEditor() {
       </div>
 
       <div class="form-group">
-        <label><span>附加轮播配图（小绿书第 2~20 张，可选）</span></label>
+        <label><span>附加轮播配图（贴图号第 2~20 张，可选）</span></label>
         <div class="extra-images-strip">
           ${extraImgsHtml}
           <label class="btn btn-secondary btn-sm" style="cursor:pointer">
@@ -828,7 +828,7 @@ function bindStudioEditorEvents(draft) {
       });
       replaceDraftInState(res.draft);
       await bootstrap(true);
-      toast(`已推送到公众号小绿书草稿箱！草稿 ID：${res.pushResult.draftMediaId}`, 'success');
+      toast(`已推送到公众号贴图号草稿箱！草稿 ID：${res.pushResult.draftMediaId}`, 'success');
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -909,7 +909,7 @@ function renderPhonePreview() {
         </div>
         <div class="phone-topbar">
           <span>‹</span>
-          <span>${escapeHtml(trackNameById(draft.trackId))} · 小绿书预览</span>
+          <span>${escapeHtml(trackNameById(draft.trackId))} · 贴图号预览</span>
           <span>•••</span>
         </div>
         <div class="phone-content">
