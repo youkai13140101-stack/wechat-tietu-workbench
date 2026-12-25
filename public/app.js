@@ -373,7 +373,7 @@ function renderStudioEditor() {
           )
           .join('')}
       </div>`
-    : `<div class="muted-text" style="margin:0">点击上方「生成 6 套版式对比预览」，一次性查看 5 套叠字版式 + 纯图无字效果并直接点选。</div>`;
+    : `<div class="muted-text" style="margin:0">点击上方「生成 9 套版式对比预览」，一次性查看 8 套叠字/卡片版式（含手写金句卡、单点知识卡、叠放标签）+ 纯图无字效果并直接点选。</div>`;
 
   const extraImgsHtml = (draft.extraImages || [])
     .map(
@@ -482,7 +482,12 @@ function renderStudioEditor() {
     <div class="section-card">
       <div class="section-card-header">
         <h3>文案审核与微调</h3>
-        <div style="display:flex;gap:6px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <select id="edMode" class="input" style="width:auto;padding:4px 8px;font-size:12.5px" title="选择贴图号内容字数模式">
+            <option value="standard" ${(draft.mode || 'standard') === 'standard' ? 'selected' : ''}>标准模式（推荐区间）</option>
+            <option value="one-liner" ${draft.mode === 'one-liner' ? 'selected' : ''}>一句话神评（12~65字·不复读图）</option>
+            <option value="story" ${draft.mode === 'story' ? 'selected' : ''}>故事长文模式</option>
+          </select>
           <select id="edWechatAccount" class="input" style="width:auto;padding:4px 8px;font-size:12.5px" title="选择推送目标公众号">
             ${accounts.map((a) => `<option value="${escapeHtml(a.id)}">推送到：${escapeHtml(a.name)}</option>`).join('')}
           </select>
@@ -506,21 +511,29 @@ function renderStudioEditor() {
       <div class="form-group">
         <label>
           <span>贴图号正文</span>
-          <span class="muted-text" style="margin:0">空行分段，直接对应公众号图片消息正文</span>
+          <span class="muted-text" style="margin:0">空行分段；强视觉赛道可切换上方「一句话神评」模式，勿写强迫扣 1 句</span>
         </label>
-        <textarea id="edBody" class="input textarea" rows="9" placeholder="编写或由 Agent 同步正文内容...">${escapeHtml(draft.body || '')}</textarea>
+        <textarea id="edBody" class="input textarea" rows="8" placeholder="编写或由 Agent 同步正文内容...">${escapeHtml(draft.body || '')}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <span>评论区 3 条自然首评切入点（每行一条 · 助力跨过评论区广告 3 留言门槛）</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCopyCommentHooks" style="padding:2px 8px;font-size:12px">一键复制首评</button>
+        </label>
+        <textarea id="edCommentHooks" class="input textarea" rows="3" placeholder="放 2~3 条自然、好接话的留言或补充细节（非强迫催评），发布后可先留言暖场...">${escapeHtml((draft.commentHooks || []).join('\n'))}</textarea>
       </div>
     </div>
 
     <div class="section-card">
       <div class="section-card-header">
-        <h3>封面实时叠字工坊（1200×1600 PNG · 零角标）</h3>
+        <h3>封面实时叠字与新图式工坊（1200×1600 PNG · 4×9 引擎）</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <label class="btn btn-secondary btn-sm" style="cursor:pointer">
             上传/替换无字底图
             <input type="file" id="edBaseImageUpload" accept="image/png,image/jpeg,image/webp" hidden />
           </label>
-          <button class="btn btn-secondary btn-sm" id="btnRenderPreviews">生成 6 套版式对比预览</button>
+          <button class="btn btn-secondary btn-sm" id="btnRenderPreviews">生成 9 套版式对比预览</button>
           <button class="btn btn-primary btn-sm" id="btnRenderCover">立即渲染完成图</button>
         </div>
       </div>
@@ -540,8 +553,8 @@ function renderStudioEditor() {
           </select>
         </div>
         <div class="form-group">
-          <label><span>可选副标题（默认留空更清爽）</span></label>
-          <input type="text" id="edSubtitle" class="input" value="${escapeHtml(coverCfg.subtitle || '')}" placeholder="可选" />
+          <label><span>可选副标题 / 知识卡解读 / 手写卡正文</span></label>
+          <input type="text" id="edSubtitle" class="input" value="${escapeHtml(coverCfg.subtitle || '')}" placeholder="普通版式可留空；知识卡作底部解读，手写卡作正文" />
         </div>
       </div>
 
@@ -588,8 +601,21 @@ function renderStudioEditor() {
           <input type="range" id="edFontScale" min="0.75" max="1.25" step="0.05" value="${opts.fontScale || 1}" />
         </div>
         <div class="form-group">
+          <label><span>垂直微调（防挡脸）</span><span id="edOffsetYVal">${opts.offsetY || 0}px</span></label>
+          <input type="range" id="edOffsetY" min="-280" max="280" step="10" value="${opts.offsetY || 0}" />
+        </div>
+      </div>
+
+      <div class="form-row-2" style="align-items:center">
+        <div class="form-group">
           <label>自定义主字色（可选 #HEX）</label>
           <input type="text" id="edTitleColor" class="input" value="${escapeHtml(opts.titleColor || '')}" placeholder="留空用默认，如 #FFFFFF" />
+        </div>
+        <div class="form-group" style="padding-top:16px">
+          <label class="switch-label" style="font-size:12.5px;cursor:pointer">
+            <input type="checkbox" id="edAiSceneLabel" ${coverCfg.aiSceneLabel ? 'checked' : ''} />
+            <span>合规标注：在左下角加轻量「AI 场景示意」（实拍图保持不勾选）</span>
+          </label>
         </div>
       </div>
 
@@ -625,11 +651,18 @@ function collectEditorFormValues(draft) {
   const title = $('#edTitle').value.trim();
   const body = $('#edBody').value;
   const trackId = $('#edTrack').value;
+  const mode = $('#edMode')?.value || draft.mode || 'standard';
   const textStyle = $('#edTextStyle').value;
+  const commentHooks = ($('#edCommentHooks')?.value || '')
+    .split(/\r?\n/u)
+    .map((s) => s.trim())
+    .filter(Boolean);
   return {
     trackId,
+    mode,
     title,
     body,
+    commentHooks,
     compliance: {
       imageOrigin: $('#edImageOrigin')?.value || '',
       sourceCitation: $('#edSourceCitation')?.value.trim() || '',
@@ -645,10 +678,12 @@ function collectEditorFormValues(draft) {
       palette: $('#edPalette').value,
       coverTitle: $('#edCoverTitle').value.trim() || title,
       subtitle: $('#edSubtitle').value.trim(),
+      aiSceneLabel: Boolean($('#edAiSceneLabel')?.checked),
       textStyleOptions: {
         placement: $('#edPlacement').value,
         align: $('#edAlign').value,
         fontScale: Number($('#edFontScale').value) || 1,
+        offsetY: Number($('#edOffsetY')?.value) || 0,
         titleColor: $('#edTitleColor').value.trim(),
         accentColor: draft.coverConfig?.textStyleOptions?.accentColor || '',
         cardColor: draft.coverConfig?.textStyleOptions?.cardColor || '',
@@ -675,6 +710,16 @@ function bindStudioEditorEvents(draft) {
 
   $('#edFontScale').addEventListener('input', (e) => {
     $('#edFontScaleVal').textContent = `${e.target.value}x`;
+  });
+
+  $('#edOffsetY')?.addEventListener('input', (e) => {
+    $('#edOffsetYVal').textContent = `${e.target.value}px`;
+  });
+
+  $('#btnCopyCommentHooks')?.addEventListener('click', () => {
+    const txt = ($('#edCommentHooks')?.value || '').trim();
+    if (!txt) return toast('请先填写 2~3 条自然首评切入点', 'error');
+    copyText(txt, '已复制评论区首评切入点');
   });
 
   document.querySelectorAll('[data-pick-title]').forEach((btn) => {
@@ -761,7 +806,7 @@ function bindStudioEditorEvents(draft) {
   $('#btnRenderPreviews').addEventListener('click', async () => {
     const btn = $('#btnRenderPreviews');
     btn.disabled = true;
-    btn.textContent = '渲染 6 套版式中...';
+    btn.textContent = '渲染 9 套版式中...';
     try {
       const payload = collectEditorFormValues(draft);
       await api(`/api/drafts/${draft.id}`, { method: 'PATCH', body: payload });
@@ -770,12 +815,12 @@ function bindStudioEditorEvents(draft) {
         body: { coverConfig: payload.coverConfig },
       });
       replaceDraftInState(updated);
-      toast('6 套版式对比预览已全部生成！', 'success');
+      toast('9 套版式对比预览已全部生成！', 'success');
     } catch (err) {
       toast(err.message, 'error');
     } finally {
       btn.disabled = false;
-      btn.textContent = '生成 6 套版式对比预览';
+      btn.textContent = '生成 9 套版式对比预览';
     }
   });
 
@@ -948,10 +993,27 @@ function renderPhonePreview() {
       <button class="btn btn-secondary btn-sm" id="btnCopyTitle">复制标题</button>
       <button class="btn btn-secondary btn-sm" id="btnCopyBody">复制正文</button>
       ${
+        (draft.commentHooks || []).length > 0
+          ? `<button class="btn btn-secondary btn-sm" style="grid-column:1/-1" id="btnQuickCopyHooks">复制 3 条自然首评（破评论广告门槛）</button>`
+          : ''
+      }
+      ${
         currentImg
           ? `<a class="btn btn-secondary btn-sm" style="grid-column:1/-1;text-decoration:none" href="${escapeHtml(currentImg)}" download="${escapeHtml(draft.title || draft.id)}.png">下载当前 1200×1600 完成图</a>`
           : ''
       }
+    </div>
+    <div class="one-second-test-card">
+      <div class="one-second-title">手机信息流 · 一秒缩略图测试</div>
+      <div class="one-second-desc">模拟真实双列推荐流大小：看主体和字能否 1 秒看清、不挡人脸</div>
+      <div class="one-second-feed-card">
+        ${
+          currentImg
+            ? `<img src="${escapeHtml(currentImg)}" alt="一秒缩略图测试" />`
+            : `<div class="one-second-empty">暂无封面图</div>`
+        }
+        <div class="one-second-feed-title">${escapeHtml(draft.title || '未填写标题')}</div>
+      </div>
     </div>
   `;
 
@@ -965,6 +1027,9 @@ function renderPhonePreview() {
   });
   $('#btnCopyTitle')?.addEventListener('click', () => copyText($('#edTitle')?.value || draft.title || '', '已复制最终标题'));
   $('#btnCopyBody')?.addEventListener('click', () => copyText($('#edBody')?.value || draft.body || '', '已复制贴图号正文'));
+  $('#btnQuickCopyHooks')?.addEventListener('click', () =>
+    copyText((draft.commentHooks || []).join('\n'), '已复制自然首评参考'),
+  );
 }
 
 /* ==================== 03 推送记录 ==================== */

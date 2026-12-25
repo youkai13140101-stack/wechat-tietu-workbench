@@ -1,7 +1,7 @@
 import http from 'node:http';
-import { exec } from 'node:child_process';
-import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
-import { extname, join, normalize, resolve } from 'node:path';
+import { execFile } from 'node:child_process';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
 import {
   DATA_DIR,
   EXPORTS_DIR,
@@ -10,6 +10,12 @@ import {
   UPLOADS_DIR,
   ensureWorkbenchDirs,
 } from './lib/paths.mjs';
+import {
+  ALLOWED_IMAGE_EXTS,
+  assertSafeId,
+  resolveAuthorizedDataAsset,
+  resolveWithinBase,
+} from './lib/safe-path.mjs';
 import {
   appendPublishLog,
   createId,
@@ -87,22 +93,33 @@ async function readBodyJson(req, limitBytes = 25 * 1024 * 1024) {
 }
 
 async function serveFileSafe(res, rootDir, relPath) {
-  const cleaned = normalize(decodeURIComponent(relPath)).replace(/^([/\\])+/, '');
-  const fullPath = resolve(rootDir, cleaned);
-  if (!fullPath.startsWith(resolve(rootDir))) {
-    res.writeHead(403);
-    res.end('Forbidden');
+  let decoded;
+  try {
+    decoded = decodeURIComponent(String(relPath || ''));
+  } catch {
+    res.writeHead(400);
+    res.end('Bad Request');
     return;
   }
+
+  let checked;
   try {
-    const info = await stat(fullPath);
-    if (!info.isFile()) {
+    checked = await resolveWithinBase(rootDir, decoded, { mustBeFile: true });
+  } catch (error) {
+    const msg = String(error?.message || '');
+    if (error?.code === 'ENOENT') {
       res.writeHead(404);
       res.end('Not Found');
       return;
     }
-    const content = await readFile(fullPath);
-    const ext = extname(fullPath).toLowerCase();
+    res.writeHead(msg.includes('安全拦截') || msg.includes('禁止') ? 403 : 404);
+    res.end(msg.includes('安全拦截') || msg.includes('禁止') ? 'Forbidden' : 'Not Found');
+    return;
+  }
+
+  try {
+    const content = await readFile(checked.fullPath);
+    const ext = extname(checked.fullPath).toLowerCase();
     res.writeHead(200, {
       'Content-Type': STATIC_MIME[ext] || 'application/octet-stream',
       'Cache-Control': ext === '.html' || ext === '.js' || ext === '.css' ? 'no-cache' : 'public, max-age=60',
@@ -123,8 +140,9 @@ function saveBase64DataUrl(dataUrl, prefix = 'upload') {
   const ext = mime.includes('png') ? '.png' : mime.includes('webp') ? '.webp' : '.jpg';
   const fileName = `${createId(prefix)}${ext}`;
   const filePath = join(UPLOADS_DIR, fileName);
+  const relPath = `uploads/${fileName}`;
   const buffer = Buffer.from(match[2], 'base64');
-  return { filePath, publicUrl: `/data/uploads/${fileName}`, buffer };
+  return { filePath, relPath, publicUrl: `/data/uploads/${fileName}`, buffer };
 }
 
 async function enrichDraft(draft) {
@@ -139,18 +157,20 @@ async function enrichDraft(draft) {
 }
 
 async function renderDraftCover(draft) {
+  const safeId = assertSafeId(draft.id, 'draftId');
   const track = await getTrackById(draft.trackId);
-  const outPath = join(RENDERS_DIR, draft.id, 'cover-final.png');
+  const outPath = join(RENDERS_DIR, safeId, 'cover-final.png');
   const cfg = {
     ...(draft.coverConfig || {}),
     title: draft.title,
     coverTitle: draft.coverConfig?.coverTitle || draft.title,
+    bodyText: draft.body || '',
     imagePath: draft.baseImagePath || '',
     extraImagePaths: (draft.extraImages || []).map((img) => img.filePath).filter(Boolean),
   };
   await renderCoverToPng(cfg, track, outPath);
-  draft.renderedCoverPath = outPath;
-  draft.renderedCoverUrl = `/data/renders/${draft.id}/cover-final.png?t=${Date.now()}`;
+  draft.renderedCoverPath = `renders/${safeId}/cover-final.png`;
+  draft.renderedCoverUrl = `/data/renders/${safeId}/cover-final.png?t=${Date.now()}`;
   return draft;
 }
 
@@ -337,7 +357,7 @@ async function handleApi(req, res, url) {
     if (body.imageDataUrl) {
       const saved = saveBase64DataUrl(body.imageDataUrl, 'ref');
       await writeFile(saved.filePath, saved.buffer);
-      localImagePath = saved.filePath;
+      localImagePath = saved.relPath;
       coverUrl = saved.publicUrl;
     }
 
@@ -429,6 +449,7 @@ async function handleApi(req, res, url) {
       body: material.content || material.summary || '',
       emotion: '',
       keywords: [...(material.matchedKeywords || [])],
+      commentHooks: [],
       sourceSummary: `${material.sourceName}：${material.title}`,
       breakdownAnalysis: {},
       baseImagePath: material.localImagePath || '',
@@ -440,10 +461,12 @@ async function handleApi(req, res, url) {
         palette: track.cover?.defaultPalette || 'slate',
         coverTitle: material.title.slice(0, 20),
         subtitle: '',
+        aiSceneLabel: false,
         textStyleOptions: {
           placement: '',
           align: '',
           fontScale: 1,
+          offsetY: 0,
           titleColor: '',
           accentColor: '',
           cardColor: '',
@@ -496,6 +519,7 @@ async function handleApi(req, res, url) {
       body: String(body.body || '').trim(),
       emotion: '',
       keywords: [],
+      commentHooks: [],
       sourceSummary: '手动新建稿件',
       breakdownAnalysis: {},
       baseImagePath: '',
@@ -507,10 +531,12 @@ async function handleApi(req, res, url) {
         palette: track.cover?.defaultPalette || 'slate',
         coverTitle: title,
         subtitle: '',
+        aiSceneLabel: false,
         textStyleOptions: {
           placement: '',
           align: '',
           fontScale: 1,
+          offsetY: 0,
           titleColor: '',
           accentColor: '',
           cardColor: '',
@@ -606,12 +632,12 @@ async function handleApi(req, res, url) {
         draft.extraImages = Array.isArray(draft.extraImages) ? draft.extraImages : [];
         draft.extraImages.push({
           id: createId('img'),
-          filePath: saved.filePath,
+          filePath: saved.relPath,
           url: saved.publicUrl,
           caption: String(body.caption || '').trim(),
         });
       } else {
-        draft.baseImagePath = saved.filePath;
+        draft.baseImagePath = saved.relPath;
         draft.baseImageUrl = saved.publicUrl;
         await renderDraftCover(draft);
       }
@@ -672,6 +698,7 @@ async function handleApi(req, res, url) {
           ...(draft.coverConfig || {}),
           title: draft.title,
           coverTitle: draft.coverConfig?.coverTitle || draft.title,
+          bodyText: draft.body || '',
           imagePath: draft.baseImagePath || '',
           extraImagePaths: (draft.extraImages || []).map((img) => img.filePath).filter(Boolean),
         },
@@ -717,6 +744,9 @@ async function handleApi(req, res, url) {
       if (data.mode) draft.mode = data.mode;
       if (data.emotion) draft.emotion = data.emotion;
       if (Array.isArray(data.keywords)) draft.keywords = data.keywords;
+      if (Array.isArray(data.commentHooks)) {
+        draft.commentHooks = data.commentHooks.map((c) => String(c || '').trim()).filter(Boolean);
+      }
       if (data.breakdownAnalysis) draft.breakdownAnalysis = data.breakdownAnalysis;
       if (data.coverConfig) {
         draft.coverConfig = {
@@ -733,22 +763,26 @@ async function handleApi(req, res, url) {
           const copied = await copyAssetToUploads(data.baseImagePath, 'agent-base');
           draft.baseImagePath = copied.filePath;
           draft.baseImageUrl = copied.publicUrl;
-        } catch {
-          // 若路径已在 uploads 目录或不存在则跳过复制
-          draft.baseImagePath = data.baseImagePath;
+        } catch (error) {
+          return sendJson(res, 400, {
+            error: `底图路径校验失败（仅允许 uploads/ 或 tasks/ 授权目录内的相对路径，禁止绝对路径、..、链接与符号链接）：${error.message}`,
+          });
         }
       }
 
       if (Array.isArray(data.extraImagePaths) && data.extraImagePaths.length > 0) {
-        draft.extraImages = [];
+        const nextExtras = [];
         for (const p of data.extraImagePaths) {
           try {
             const copied = await copyAssetToUploads(p, 'agent-extra');
-            draft.extraImages.push({ id: createId('img'), filePath: copied.filePath, url: copied.publicUrl, caption: '' });
-          } catch {
-            // 忽略单个无法读取的配图
+            nextExtras.push({ id: createId('img'), filePath: copied.filePath, url: copied.publicUrl, caption: '' });
+          } catch (error) {
+            return sendJson(res, 400, {
+              error: `附加配图路径校验失败（仅允许 uploads/ 或 tasks/ 授权目录内的相对路径，禁止绝对路径、..、链接与符号链接）：${error.message}`,
+            });
           }
         }
+        draft.extraImages = nextExtras;
       }
 
       draft.status = 'pending_review';
@@ -771,11 +805,87 @@ async function handleApi(req, res, url) {
       return sendJson(res, 200, await enrichDraft(draft));
     }
 
-    // 推送到微信公众号草稿箱（社区版提示使用导出成品包）
+    // 推送到微信公众号草稿箱（贴图号 / 图片消息）
     if (action === 'push-wechat' && method === 'POST') {
-      return sendJson(res, 403, {
-        error: '当前为 SkillHub 社区代表作版，请直接点击「导出成品包」手动上传公众号。如需多公众号贴图号 API 一键直推、全 16 赛道与 4×6 拼图全风格，可联系作者 Yogi 升级 Pro 版。',
-      });
+      const body = await readBodyJson(req);
+      const draft = drafts[idx];
+      const track = await getTrackById(draft.trackId);
+      const validation = validateDraft(draft, track);
+      if (!validation.passed && !body.force) {
+        return sendJson(res, 400, {
+          error: `合规质检未通过：${validation.errors.map((e) => e.message).join('；')}`,
+          validation,
+        });
+      }
+
+      // 确保封面完成图已最新渲染
+      if (!draft.renderedCoverPath) {
+        await renderDraftCover(draft);
+      }
+
+      const settings = await getSettings();
+      const account =
+        settings.wechatAccounts.find((a) => a.id === body.accountId) ||
+        settings.wechatAccounts.find((a) => a.trackId === draft.trackId) ||
+        settings.wechatAccounts[0];
+
+      if (!account || !account.appId || !account.appSecret) {
+        return sendJson(res, 400, {
+          error: '尚未配置微信公众号 AppID / AppSecret，请先到“系统设置”完成配置后再推送',
+        });
+      }
+
+      const imagePaths = [
+        draft.renderedCoverPath || draft.baseImagePath,
+        ...(draft.extraImages || []).map((img) => img.filePath),
+      ].filter(Boolean);
+
+      try {
+        const pushRes = await pushNewspicDraft({
+          account,
+          title: draft.title,
+          content: draft.body,
+          imagePaths,
+        });
+
+        draft.status = 'pushed';
+        draft.publishInfo = {
+          accountId: account.id,
+          accountName: account.name,
+          draftMediaId: pushRes.draftMediaId,
+          imageCount: imagePaths.length,
+          pushedAt: pushRes.pushedAt,
+        };
+        draft.updatedAt = pushRes.pushedAt;
+        await saveDrafts(drafts);
+
+        await appendPublishLog({
+          draftId: draft.id,
+          title: draft.title,
+          trackId: draft.trackId,
+          accountName: account.name,
+          status: 'success',
+          draftMediaId: pushRes.draftMediaId,
+          imageCount: imagePaths.length,
+          message: `已推送至「${account.name}」贴图号草稿箱（media_id: ${pushRes.draftMediaId}）`,
+        });
+
+        return sendJson(res, 200, {
+          ok: true,
+          draft: await enrichDraft(draft),
+          pushResult: pushRes,
+        });
+      } catch (error) {
+        await appendPublishLog({
+          draftId: draft.id,
+          title: draft.title,
+          trackId: draft.trackId,
+          accountName: account.name,
+          status: 'failed',
+          message: error.message,
+        });
+        return sendJson(res, 502, { error: error.message });
+      }
     }
 
     // 导出本地交付文件夹
@@ -784,8 +894,9 @@ async function handleApi(req, res, url) {
       if (!draft.renderedCoverPath) {
         await renderDraftCover(draft);
       }
-      const safeTitle = String(draft.title || draft.id).replace(/[\\/:*?"<>|]/g, '_').slice(0, 30);
-      const exportDir = join(EXPORTS_DIR, `${draft.id}-${safeTitle}`);
+      const safeId = assertSafeId(draft.id, 'draftId');
+      const safeTitle = String(draft.title || safeId).replace(/[\\/:*?"<>|]/g, '_').slice(0, 30);
+      const exportDir = join(EXPORTS_DIR, `${safeId}-${safeTitle}`);
       await mkdir(exportDir, { recursive: true });
       const textDoc = [
         `标题（${Array.from(draft.title || '').length}字）：`,
@@ -796,15 +907,28 @@ async function handleApi(req, res, url) {
         '',
         '候选标题：',
         ...(draft.titleCandidates || []).map((c, i) => `${i + 1}. ${c}`),
+        ...(Array.isArray(draft.commentHooks) && draft.commentHooks.length > 0
+          ? ['', '评论区自然首评参考（助力跨过3条评论广告门槛）：', ...draft.commentHooks.map((c, i) => `${i + 1}. ${c}`)]
+          : []),
       ].join('\n');
       await writeFile(join(exportDir, '文案.txt'), textDoc, 'utf8');
       if (draft.renderedCoverPath) {
-        await copyFile(draft.renderedCoverPath, join(exportDir, '01-封面完成图.png'));
+        const safeCover = await resolveAuthorizedDataAsset(draft.renderedCoverPath, {
+          allowedSubdirs: ['renders', 'uploads'],
+          defaultSubdir: 'renders',
+          allowedExtensions: ALLOWED_IMAGE_EXTS,
+        });
+        await copyFile(safeCover.fullPath, join(exportDir, '01-封面完成图.png'));
       }
       for (let i = 0; i < (draft.extraImages || []).length; i += 1) {
         const img = draft.extraImages[i];
-        const ext = extname(img.filePath) || '.png';
-        await copyFile(img.filePath, join(exportDir, `${String(i + 2).padStart(2, '0')}-配图${ext}`));
+        const safeImg = await resolveAuthorizedDataAsset(img.filePath, {
+          allowedSubdirs: ['uploads', 'tasks', 'renders'],
+          defaultSubdir: 'uploads',
+          allowedExtensions: ALLOWED_IMAGE_EXTS,
+        });
+        const ext = extname(safeImg.fullPath) || '.png';
+        await copyFile(safeImg.fullPath, join(exportDir, `${String(i + 2).padStart(2, '0')}-配图${ext}`));
       }
       return sendJson(res, 200, { ok: true, exportDir });
     }
@@ -832,9 +956,23 @@ async function handleApi(req, res, url) {
   }
 
   if (method === 'POST' && path === '/api/wechat/test') {
-    return sendJson(res, 403, {
-      error: '当前为 SkillHub 社区代表作版，微信贴图号 API 直推仅在 Pro 版开放。社区版请使用「导出成品包」免费导出完整图文。',
-    });
+    const body = await readBodyJson(req);
+    const settings = await getSettings();
+    const existing = settings.wechatAccounts.find((a) => a.id === body.accountId);
+    const account = {
+      appId: String(body.appId || existing?.appId || '').trim(),
+      appSecret:
+        body.appSecret && !String(body.appSecret).includes('****')
+          ? String(body.appSecret).trim()
+          : existing?.appSecret || '',
+    };
+    const result = await testWechatAccount(account);
+    if (existing) {
+      existing.lastTestedAt = result.testedAt;
+      existing.lastTestStatus = result.draftPermission.note;
+      await saveSettings({ wechatAccounts: settings.wechatAccounts });
+    }
+    return sendJson(res, 200, result);
   }
 
   return sendJson(res, 404, { error: `未找到接口：${method} ${path}` });
@@ -842,12 +980,14 @@ async function handleApi(req, res, url) {
 
 function openBrowserSafe(url) {
   if (process.env.OPEN_BROWSER !== '1') return;
-  const cmd = process.platform === 'win32'
-    ? `start "" "${url}"`
-    : process.platform === 'darwin'
-      ? `open "${url}"`
-      : `xdg-open "${url}"`;
-  exec(cmd, () => {});
+  if (!/^http:\/\/127\.0\.0\.1:\d{2,5}$/u.test(url)) return;
+  if (process.platform === 'win32') {
+    execFile('cmd.exe', ['/c', 'start', '', url], () => {});
+  } else if (process.platform === 'darwin') {
+    execFile('open', [url], () => {});
+  } else {
+    execFile('xdg-open', [url], () => {});
+  }
 }
 
 function listenWithFallback(server, startPort, maxAttempts = 10) {
@@ -902,7 +1042,7 @@ async function startServer() {
   const activePort = await listenWithFallback(server, preferredPort, 10);
   const accessUrl = `http://127.0.0.1:${activePort}`;
   console.log(`\n================================================`);
-  console.log(`  微信贴图号本地工作台（社区代表作版）已启动`);
+  console.log(`  微信贴图号全流程本地工作台已启动`);
   console.log(`  访问地址：${accessUrl}`);
   console.log(`================================================\n`);
   openBrowserSafe(accessUrl);

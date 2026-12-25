@@ -1454,3 +1454,68 @@ html, body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* v1.0.3 手机信息流一秒缩略图测试窗 */
+.one-second-test-card {
+  margin-top: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+
+.one-second-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+
+.one-second-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.one-second-feed-card {
+  width: 172px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: left;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+}
+
+.one-second-feed-card img {
+  display: block;
+  width: 172px;
+  height: 229px;
+  object-fit: cover;
+}
+
+.one-second-empty {
+  width: 172px;
+  height: 229px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.one-second-feed-title {
+  padding: 6px 8px 8px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #1f2937;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
